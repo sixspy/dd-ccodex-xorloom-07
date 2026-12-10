@@ -6,6 +6,8 @@ import json
 from typing import Any
 
 from xorloom import db
+from xorloom.comb.constants import HEADER_FIXED_WIDTH
+from xorloom.comb.endian_guard import resolve_endian_width
 from xorloom.comb.parser import parse_comb_buffer
 from xorloom.comb.tooth_dictionary import label_for_tooth, spindle_profile
 
@@ -30,6 +32,49 @@ def store_feed(label: str, raw: bytes) -> int:
         conn.close()
 
 
+def build_cut_strip(raw: bytes, parsed: Any, guard: dict[str, Any]) -> dict[str, Any]:
+    """按**同源规范宽度**生成切削迹几何。
+
+    失败现象乙（预览按误读巨宽画出整段切削）的根因是几何使用了被读反的
+    宽度。这里所有段坐标只来自裁决的 canonical_width 与解析出的真实偏移；
+    误读宽度仅出现在 guard.misread_width，绝不参与几何。
+    """
+    canonical = guard.get("canonical_width") or (
+        parsed.header.block_width if parsed.header else None
+    )
+    segments = []
+    for t in parsed.teeth:
+        segments.append(
+            {
+                "index": t.index,
+                "tooth_no": t.tooth_no,
+                "cut_seq": t.cut_seq,
+                "offset": t.offset,
+                "span": int(canonical or 0),
+                "parity_ok": t.parity_ok,
+                "label": label_for_tooth(t.tooth_no),
+                "payload_preview": t.payload[:24].decode("latin-1", errors="replace"),
+            }
+        )
+    axis_max = len(raw)
+    if segments:
+        axis_max = max(axis_max, max(s["offset"] + s["span"] for s in segments))
+    return {
+        "axis_max": axis_max,
+        "header_width": HEADER_FIXED_WIDTH,
+        "unit_width": canonical,
+        "segments": segments,
+        "misread_blocked": bool(guard.get("misread_width")),
+        "misread_width": guard.get("misread_width"),
+        "note": (
+            f"切削迹按规范宽度 {canonical} 绘制；端序误读宽 "
+            f"{guard.get('misread_width')} 已拦截，未参与几何"
+            if guard.get("misread_width")
+            else f"切削迹按规范宽度 {canonical} 绘制"
+        ),
+    }
+
+
 def build_trace_from_feed(feed_id: int) -> dict[str, Any]:
     conn = db.connect()
     try:
@@ -38,6 +83,7 @@ def build_trace_from_feed(feed_id: int) -> dict[str, Any]:
             return {"ok": False, "error": "feed_missing"}
         raw = hex_to_bytes(row["raw_hex"])
         parsed = parse_comb_buffer(raw)
+        guard = resolve_endian_width(raw).to_dict()
         teeth = [
             {
                 "index": t.index,
@@ -61,6 +107,8 @@ def build_trace_from_feed(feed_id: int) -> dict[str, Any]:
                 if parsed.header
                 else None,
             },
+            "width_guard": guard,
+            "cut_strip": build_cut_strip(raw, parsed, guard),
             "teeth": teeth,
             "scrap_reasons": parsed.scrap_reasons,
             "trailing_garbage_len": len(parsed.trailing_garbage),

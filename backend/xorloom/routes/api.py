@@ -82,6 +82,18 @@ def formal_propose(body: FormalBody, user=Depends(require_user)) -> dict[str, An
     return formal_book.propose_book(body.trace_id, body.book_no, body.version)
 
 
+class FormalPromoteBody(BaseModel):
+    formal_id: int
+
+
+@router.post("/api/spindle/formal/promote")
+def formal_promote(body: FormalPromoteBody, user=Depends(require_user)) -> dict[str, Any]:
+    row = formal_book.promote_book(body.formal_id)
+    if not row:
+        raise HTTPException(status_code=404, detail="册行不存在")
+    return {"ok": True, "formal": row}
+
+
 @router.get("/api/spindle/formal")
 def formal_list(user=Depends(require_user)) -> list[dict[str, Any]]:
     return formal_book.list_formal_books()

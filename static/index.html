@@ -3,124 +3,316 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Xorloom 数控主轴黑匣</title>
-  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <title>Xorloom 数控主轴黑匣 · xorloom-07</title>
+  <script src="/assets/vendor/vue.global.prod.js"></script>
   <style>
-    :root { --bg:#0f1419; --card:#1a2332; --accent:#3dd6c3; --text:#e7eef7; --muted:#8aa0b6; }
+    :root { --bg:#0f1419; --card:#1a2332; --accent:#3dd6c3; --text:#e7eef7; --muted:#8aa0b6; --danger:#f87171; --warn:#fbbf24; --ok:#4ade80; }
     * { box-sizing: border-box; }
     body { margin:0; font-family: "Segoe UI", "PingFang SC", sans-serif; background: var(--bg); color: var(--text); }
-    header { padding: 1rem 1.5rem; border-bottom: 1px solid #2a3545; display:flex; align-items:center; justify-content:space-between; }
+    header { padding: 1rem 1.5rem; border-bottom: 1px solid #2a3545; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
     header h1 { font-size:1.1rem; margin:0; font-weight:600; }
-  nav { display:flex; gap:.5rem; flex-wrap:wrap; }
+    nav { display:flex; gap:.5rem; flex-wrap:wrap; }
     nav button { background:#243044; color:var(--text); border:1px solid #334155; padding:.45rem .8rem; border-radius:6px; cursor:pointer; }
     nav button.active { border-color: var(--accent); color: var(--accent); }
-    main { padding: 1.25rem 1.5rem; max-width: 1100px; margin: 0 auto; }
+    main { padding: 1.25rem 1.5rem; max-width: 1180px; margin: 0 auto; }
     .card { background: var(--card); border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: 1rem; border: 1px solid #2d3a4d; }
+    h2 { font-size:1.05rem; margin:0 0 .8rem; }
+    h3 { font-size:.95rem; margin:1rem 0 .5rem; color:var(--accent); }
     label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:.35rem; }
     input, textarea { width:100%; background:#111827; border:1px solid #374151; color:var(--text); padding:.55rem; border-radius:6px; }
     textarea { min-height: 100px; font-family: ui-monospace, monospace; }
     .row { display:grid; grid-template-columns: 1fr 1fr; gap:1rem; }
     @media (max-width:800px) { .row { grid-template-columns: 1fr; } }
-    .btn { background: var(--accent); color:#042f2e; border:none; padding:.55rem 1rem; border-radius:6px; font-weight:600; cursor:pointer; }
+    .btn { background: var(--accent); color:#042f2e; border:none; padding:.55rem 1rem; border-radius:6px; font-weight:600; cursor:pointer; font-size:.88rem; }
     .btn:disabled { opacity:.5; cursor:not-allowed; }
-    table { width:100%; border-collapse: collapse; font-size:.9rem; }
-    th, td { text-align:left; padding:.45rem .35rem; border-bottom: 1px solid #2d3a4d; }
-    .tag { display:inline-block; padding:.15rem .45rem; border-radius:4px; background:#243044; font-size:.75rem; }
-    .err { color:#f87171; font-size:.85rem; }
-    .ok { color:#4ade80; }
+    .btn.ghost { background:#243044; color:var(--text); border:1px solid #334155; }
+    .btn.danger { background:#7f1d1d; color:#fecaca; }
+    .btn.warn { background:#78350f; color:#fde68a; }
+    .btn.sm { padding:.3rem .6rem; font-size:.78rem; }
+    .btns { display:flex; gap:.5rem; flex-wrap:wrap; margin:.6rem 0; }
+    table { width:100%; border-collapse: collapse; font-size:.88rem; }
+    th, td { text-align:left; padding:.45rem .35rem; border-bottom: 1px solid #2d3a4d; vertical-align: top; }
+    .tag { display:inline-block; padding:.15rem .45rem; border-radius:4px; background:#243044; font-size:.75rem; margin:1px 2px; }
+    .tag.ok { background:#052e22; color:var(--ok); border:1px solid #14532d; }
+    .tag.bad { background:#3b1414; color:var(--danger); border:1px solid #7f1d1d; }
+    .tag.warn { background:#3a2a08; color:var(--warn); border:1px solid #78350f; }
+    .err { color:var(--danger); font-size:.85rem; }
+    .ok { color: var(--ok); }
+    .muted { color:var(--muted); font-size:.85rem; }
+    pre { background:#0b1220; border:1px solid #233044; border-radius:8px; padding:.8rem; font-size:.76rem; overflow:auto; max-height:420px; }
+    .chips { display:flex; gap:.5rem; flex-wrap:wrap; margin:.5rem 0; }
+    .chip { font-family:ui-monospace,monospace; font-size:.8rem; padding:.3rem .6rem; border-radius:999px; border:1px solid #334155; background:#111827; }
+    .chip b { color:var(--accent); }
+    .chip.bad b { color:var(--danger); }
+    .stats { display:grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap:.7rem; margin:.6rem 0; }
+    .stat { background:#111827; border:1px solid #2d3a4d; border-radius:8px; padding:.7rem .9rem; }
+    .stat .n { font-size:1.5rem; font-weight:700; font-family:ui-monospace,monospace; }
+    .stat .l { font-size:.75rem; color:var(--muted); }
+    .strip-wrap { background:#0b1220; border:1px solid #233044; border-radius:8px; padding:.6rem; margin:.6rem 0; overflow-x:auto; }
+    .badge { display:inline-block; padding:.2rem .6rem; border-radius:6px; font-size:.8rem; font-weight:700; }
+    .badge.green { background:#052e22; color:var(--ok); }
+    .badge.red { background:#3b1414; color:var(--danger); }
+    .coord { font-family:ui-monospace,monospace; color:var(--warn); }
   </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <h1>Xorloom · 定长梳状块 + 异或校验带</h1>
+    <h1>Xorloom · 定长梳状块 + 异或校验带 · <span class="coord">xorloom-07 端序块宽</span></h1>
     <nav v-if="token">
-      <button v-for="p in pages" :key="p.id" :class="{active: page===p.id}" @click="page=p.id">{{ p.label }}</button>
+      <button v-for="p in pages" :key="p.id" :class="{active: page===p.id}" @click="goPage(p.id)">{{ p.label }}</button>
     </nav>
   </header>
   <main>
+    <!-- ================= 登录 ================= -->
     <section v-if="!token" class="card">
       <h2>登录</h2>
       <p style="color:var(--muted);font-size:.9rem;">默认织工账号 loom01 / loom01</p>
       <div class="row">
-        <div><label>账号</label><input v-model="loginForm.username" /></div>
-        <div><label>口令</label><input type="password" v-model="loginForm.password" /></div>
+        <div><label>账号</label><input v-model="loginForm.username" @keyup.enter="doLogin" /></div>
+        <div><label>口令</label><input type="password" v-model="loginForm.password" @keyup.enter="doLogin" /></div>
       </div>
       <p class="err" v-if="loginError">{{ loginError }}</p>
       <button class="btn" style="margin-top:1rem" @click="doLogin">进入织机台</button>
     </section>
 
+    <!-- ================= 梳状块投喂 ================= -->
     <section v-if="token && page==='feed'" class="card">
       <h2>梳状块投喂</h2>
+      <div class="btns">
+        <button class="btn ghost sm" @click="fillRepro" :disabled="busy==='fill'">填入 COMB-BE-12 复现流（0012 → 18 / 误读 4608）</button>
+      </div>
       <label>投喂标签</label>
-      <input v-model="feed.label" placeholder="例：班次要闻切块" />
+      <input v-model="feed.label" placeholder="例：班次 LOOM-END-4 块号 COMB-BE-12" />
       <label style="margin-top:.8rem">十六进制 COMB 流</label>
       <textarea v-model="feed.hex" placeholder="434F4D42..."></textarea>
-      <button class="btn" style="margin-top:.8rem" :disabled="loading" @click="submitFeed">投喂并解析</button>
+      <div class="btns">
+        <button class="btn" @click="submitFeed" :disabled="loading">{{ loading ? '解析中…' : '投喂并解析' }}</button>
+      </div>
+      <div v-if="feedGuard" class="chips">
+        <span class="chip">规范宽 <b>{{ feedGuard.canonical_width }} ({{ feedGuard.canonical_endian }})</b></span>
+        <span class="chip bad" v-if="feedGuard.misread_width">端序误读宽 <b>{{ feedGuard.misread_width }} ({{ feedGuard.misread_endian }}) 已拦截</b></span>
+        <span class="chip" :class="feedGuard.ok ? '' : 'bad'">裁决 <b>{{ feedGuard.status }}</b></span>
+        <button class="btn ghost sm" @click="goPage('trace')">去切削迹预览看规范几何 →</button>
+      </div>
       <pre v-if="feedResult" style="margin-top:1rem;font-size:.8rem;overflow:auto;">{{ pretty(feedResult) }}</pre>
     </section>
 
+    <!-- ================= 切削迹预览 ================= -->
     <section v-if="token && page==='trace'" class="card">
       <h2>切削迹预览</h2>
-      <button class="btn" @click="loadTraces">刷新迹列表</button>
+      <div class="btns"><button class="btn ghost sm" @click="loadTraces">刷新迹列表</button></div>
       <table v-if="traces.length" style="margin-top:1rem">
-        <thead><tr><th>ID</th><th>主轴</th><th>齿数</th><th>预览</th><th>时间</th></tr></thead>
+        <thead><tr><th>ID</th><th>投喂</th><th>主轴</th><th>齿数</th><th>块宽(规范)</th><th>预览</th><th>时间</th></tr></thead>
         <tbody>
-          <tr v-for="t in traces" :key="t.id" @click="selectTrace(t)" style="cursor:pointer">
+          <tr v-for="t in traces" :key="t.id" @click="selectTrace(t)" style="cursor:pointer"
+              :style="{background: activeTrace && activeTrace.id===t.id ? '#223047' : ''}">
             <td>{{ t.id }}</td>
+            <td>{{ t.feed_id }}</td>
             <td>{{ t.spindle_id }}</td>
             <td>{{ t.tooth_count }}</td>
+            <td><span class="tag" v-if="traceGuard(t)">{{ traceGuard(t).canonical_width }}<template v-if="traceGuard(t).misread_width"> <span class="bad">/ 误读 {{ traceGuard(t).misread_width }}</span></template></span><span v-else class="muted">—</span></td>
             <td :class="t.preview_ok ? 'ok' : 'err'">{{ t.preview_ok ? '通过' : '废' }}</td>
             <td>{{ t.created_at }}</td>
           </tr>
         </tbody>
       </table>
-      <pre v-if="activeTrace" style="margin-top:1rem;font-size:.75rem;overflow:auto;max-height:320px;">{{ pretty(activeTrace) }}</pre>
+
+      <div v-if="activeTrace" style="margin-top:1rem">
+        <h3>迹 #{{ activeTrace.id }} 切削迹几何（同源规范宽度）</h3>
+        <div v-if="activeGuard" class="chips">
+          <span class="chip">端序裁决 <b>{{ activeGuard.status }}</b></span>
+          <span class="chip">规范块宽 <b>{{ activeGuard.canonical_width }}</b></span>
+          <span class="chip bad" v-if="activeGuard.misread_width">被拦误读宽 <b>{{ activeGuard.misread_width }}</b></span>
+          <span class="tag ok" v-if="activeGuard.window_admissible">确认窗可并入</span>
+          <span class="tag bad" v-else>复核未完成 / 不可并入</span>
+        </div>
+        <p class="muted" v-if="activeStrip">{{ activeStrip.note }}</p>
+        <div class="strip-wrap" v-if="stripView">
+          <svg :viewBox="`0 0 ${stripView.W} ${stripView.H}`" width="100%" :style="{minWidth: stripView.minW+'px'}">
+            <rect :x="stripView.pad" y="18" :width="stripView.headerW" height="30" rx="4" fill="#243044" stroke="#334155"/>
+            <text :x="stripView.pad+6" y="12" fill="#8aa0b6" font-size="11">COMB 固定头 32B</text>
+            <rect v-for="r in stripView.rects" :key="r.key" :x="r.x" :y="r.y" :width="r.w" :height="r.h" rx="3"
+                  :fill="r.ok ? '#3dd6c3' : '#f87171'" stroke="#0b1220">
+              <title>{{ r.tip }}</title>
+            </rect>
+            <text v-for="r in stripView.rects" :key="'t'+r.key" :x="r.x+2" :y="r.y+13" fill="#042f2e" font-size="10" font-weight="700">{{ r.labelShort }}</text>
+          </svg>
+        </div>
+        <table v-if="activeStrip && activeStrip.segments.length">
+          <thead><tr><th>齿序</th><th>齿号</th><th>标签</th><th>偏移</th><th>段宽(规范)</th><th>校验</th></tr></thead>
+          <tbody>
+            <tr v-for="s in activeStrip.segments" :key="s.index">
+              <td>{{ s.index }}</td><td>{{ s.tooth_no }}</td><td>{{ s.label }}</td>
+              <td>{{ s.offset }}</td><td>{{ s.span }}</td>
+              <td><span :class="s.parity_ok ? 'ok' : 'err'">{{ s.parity_ok ? 'OK' : 'FAIL' }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <details style="margin-top:.6rem"><summary class="muted" style="cursor:pointer">完整迹 JSON</summary>
+          <pre>{{ pretty(activeTrace) }}</pre>
+        </details>
+      </div>
     </section>
 
+    <!-- ================= 端序确认窗（xorloom-07 主链路） ================= -->
+    <section v-if="token && page==='confirm'" class="card">
+      <h2>端序确认窗 · 「端序块宽误读禁并确认窗」</h2>
+      <div class="chips">
+        <span class="chip">任务 <b>xorloom-07</b></span>
+        <span class="chip">复现班次 <b class="coord">LOOM-END-4</b></span>
+        <span class="chip">块号 <b class="coord">COMB-BE-12</b></span>
+        <span class="chip">宽字段 <b>00 12</b></span>
+        <span class="chip">大端规范宽 <b class="ok">18</b></span>
+        <span class="chip bad">反端序误读 <b>4608</b>（&gt;4096 巨块）</span>
+      </div>
+
+      <div class="stats" v-if="windowSnap.counts">
+        <div class="stat"><div class="n ok">{{ windowSnap.counts.confirmed_count }}</div><div class="l">确认计数（已并入块）</div></div>
+        <div class="stat"><div class="n warn">{{ windowSnap.counts.quarantined_draft_count }}</div><div class="l">草稿隔离待复核</div></div>
+        <div class="stat"><div class="n err">{{ windowSnap.counts.rejected_misread_count }}</div><div class="l">误读主张被拒</div></div>
+        <div class="stat"><div class="n">{{ windowSnap.counts.claim_count }}</div><div class="l">端序主张审计</div></div>
+      </div>
+
+      <div class="btns">
+        <button class="btn" @click="runPathA" :disabled="!!busy">甲路径：误读拒并 · 计数零增 · 正式册拒写</button>
+        <button class="btn" @click="runPathB" :disabled="!!busy">乙路径：隔离→复核→一次并入→入册</button>
+      </div>
+      <div class="btns">
+        <button class="btn ghost" @click="runContention" :disabled="!!busy">争用：两路相反端序并发提交</button>
+        <button class="btn ghost" @click="runStorm" :disabled="!!busy">误读宽度风暴压测（20000）</button>
+        <button class="btn ghost" @click="checkConsistency">三处同源校验</button>
+        <button class="btn ghost sm" @click="loadWindow">刷新窗</button>
+        <button class="btn danger sm" @click="resetWindow">清空窗台账</button>
+      </div>
+      <p class="err" v-if="consoleError">{{ consoleError }}</p>
+
+      <div v-if="consistency" style="margin:.6rem 0">
+        <span class="badge" :class="consistency.consistent ? 'green' : 'red'">
+          三处同源一致：{{ consistency.consistent ? 'PASS' : 'FAIL（缺一处即假绿）' }}
+        </span>
+        <table v-if="consistency.checks && consistency.checks.length" style="margin-top:.5rem">
+          <thead><tr><th>块身份</th><th>解释面</th><th>确认窗</th><th>正式册</th><th>迹预览</th><th>结论</th></tr></thead>
+          <tbody>
+            <tr v-for="c in consistency.checks" :key="c.block_key">
+              <td class="coord">{{ c.block_key }}</td>
+              <td>{{ c.surfaces.endian_interpretation ?? '—' }}</td>
+              <td>{{ c.surfaces.confirmation_window ?? '—' }}</td>
+              <td>{{ c.surfaces.formal_book ?? '—' }}</td>
+              <td>{{ c.surfaces.trace_preview ?? '—' }}</td>
+              <td><span :class="c.consistent ? 'ok' : 'err'">{{ c.consistent ? '同源一致' : '不一致:'+c.missing.join(',') }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div v-if="storm" class="card" style="background:#111827;border-color:#2d3a4d">
+        <h3>温升内存板 · 误读宽度风暴口径</h3>
+        <div class="stats">
+          <div class="stat"><div class="n">{{ storm.iterations }}</div><div class="l">裁决轮次</div></div>
+          <div class="stat"><div class="n ok">{{ storm.misread_blocked }}</div><div class="l">误读被拦截</div></div>
+          <div class="stat"><div class="n">{{ storm.tracemalloc_peak_kb }} KB</div><div class="l">Python 跟踪峰值</div></div>
+          <div class="stat"><div class="n">{{ storm.throughput_per_sec }}</div><div class="l">轮/秒</div></div>
+          <div class="stat"><div class="n" :class="storm.stable ? 'ok' : 'err'">{{ storm.stable ? '稳定' : '尖峰' }}</div><div class="l">内存尖峰判定</div></div>
+        </div>
+        <p class="muted">内存板估宽：规范 {{ storm.memory_board_estimate_kb.canonical }} KB；若误用 4608 宽则虚高 {{ storm.memory_board_estimate_kb.if_misread }} KB（已禁止该口径）。</p>
+      </div>
+
+      <h3>确认窗块台账（每块身份至多一条确认）</h3>
+      <table v-if="windowSnap.blocks && windowSnap.blocks.length">
+        <thead><tr><th>块身份</th><th>规范宽</th><th>误读宽</th><th>状态</th><th>并入方式</th><th>正式册</th><th>确认时间</th></tr></thead>
+        <tbody>
+          <tr v-for="b in windowSnap.blocks" :key="b.id">
+            <td class="coord">{{ b.block_key }}</td>
+            <td class="ok">{{ b.canonical_width ?? '—' }}</td>
+            <td class="err">{{ b.misread_width ?? '—' }}</td>
+            <td><span class="tag" :class="b.state==='confirmed' ? 'ok' : (b.state==='rejected' ? 'bad' : 'warn')">{{ b.state }}</span></td>
+            <td>{{ b.merge_mode || '—' }}</td>
+            <td>{{ b.book_id ?? '—' }}</td>
+            <td>{{ b.confirmed_at || '—' }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted" v-else>确认窗暂无台账。点击上方甲/乙路径复现 LOOM-END-4 / COMB-BE-12。</p>
+
+      <details v-if="consoleResult" style="margin-top:.8rem" open>
+        <summary class="muted" style="cursor:pointer">本次动作返回（完整 JSON）</summary>
+        <pre>{{ pretty(consoleResult) }}</pre>
+      </details>
+    </section>
+
+    <!-- ================= 正式切削册 ================= -->
     <section v-if="token && page==='formal'" class="card">
       <h2>正式切削册</h2>
       <div class="row">
         <div><label>迹 ID</label><input v-model.number="formal.trace_id" type="number" /></div>
         <div><label>册号</label><input v-model="formal.book_no" /></div>
       </div>
-      <button class="btn" style="margin-top:.8rem" @click="proposeFormal">提案入册（草稿）</button>
+      <div class="btns">
+        <button class="btn" @click="proposeFormal">提案入册（端序闸校验 · 草稿）</button>
+        <button class="btn ghost sm" @click="loadFormals">刷新</button>
+      </div>
+      <p class="err" v-if="formalError">{{ formalError }}</p>
+      <p class="ok" v-if="formalMsg">{{ formalMsg }}</p>
       <table v-if="formals.length" style="margin-top:1rem">
-        <thead><tr><th>ID</th><th>册号</th><th>版本</th><th>状态</th></tr></thead>
+        <thead><tr><th>ID</th><th>册号</th><th>块宽</th><th>端序状态</th><th>块身份</th><th>版本</th><th>状态</th><th>操作</th></tr></thead>
         <tbody>
-          <tr v-for="f in formals" :key="f.id"><td>{{ f.id }}</td><td>{{ f.book_no }}</td><td>{{ f.version }}</td><td>{{ f.status }}</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section v-if="token && page==='scrap'" class="card">
-      <h2>废块匣</h2>
-      <button class="btn" @click="loadScrap">刷新</button>
-      <table v-if="scrap.length" style="margin-top:1rem">
-        <thead><tr><th>ID</th><th>原因</th><th>说明</th><th>时间</th></tr></thead>
-        <tbody>
-          <tr v-for="s in scrap" :key="s.id">
-            <td>{{ s.id }}</td>
-            <td><span class="tag">{{ s.reason_label || s.reason_code }}</span></td>
-            <td>{{ s.detail }}</td>
-            <td>{{ s.boxed_at }}</td>
+          <tr v-for="f in formals" :key="f.id">
+            <td>{{ f.id }}</td>
+            <td>{{ f.book_no }}</td>
+            <td><b :class="f.block_width && f.block_width!==4608 ? 'ok' : 'err'">{{ f.block_width ?? '—' }}</b></td>
+            <td><span class="tag" v-if="f.width_status">{{ f.width_status }}</span><span v-else class="muted">旧行</span></td>
+            <td class="coord" style="font-size:.75rem">{{ f.block_key || '—' }}</td>
+            <td>{{ f.version }}</td>
+            <td><span class="tag" :class="f.status==='formal' ? 'ok' : 'warn'">{{ f.status }}</span></td>
+            <td><button v-if="f.status==='draft'" class="btn sm" @click="promoteFormal(f)">晋升正式</button><span v-else class="muted">已正式</span></td>
           </tr>
         </tbody>
       </table>
     </section>
 
+    <!-- ================= 废块匣 ================= -->
+    <section v-if="token && page==='scrap'" class="card">
+      <h2>废块匣</h2>
+      <div class="btns"><button class="btn ghost sm" @click="loadScrap">刷新</button></div>
+      <table v-if="scrap.length" style="margin-top:1rem">
+        <thead><tr><th>ID</th><th>原因</th><th>说明</th><th>时间</th></tr></thead>
+        <tbody>
+          <tr v-for="s in scrap" :key="s.id">
+            <td>{{ s.id }}</td>
+            <td><span class="tag" :class="s.reason_code==='endian_width' ? 'bad' : ''">{{ s.reason_label || s.reason_code }}</span></td>
+            <td style="font-size:.82rem">{{ s.detail }}</td>
+            <td>{{ s.boxed_at }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted" v-else>废块匣为空。运行端序甲/乙路径后，端序误读块会以 endian_width 归档到此（不会出现“预览画巨段、废块匣却空”）。</p>
+    </section>
+
+    <!-- ================= 温升内存板 ================= -->
     <section v-if="token && page==='heat'" class="card">
       <h2>温升内存板</h2>
-      <button class="btn" @click="loadHeat">刷新采样</button>
+      <div class="btns">
+        <button class="btn ghost sm" @click="loadHeat">刷新采样</button>
+        <button class="btn" @click="runStormFromHeat" :disabled="!!busy">误读宽度风暴压测</button>
+      </div>
+      <div v-if="storm" class="stats">
+        <div class="stat"><div class="n">{{ storm.iterations }}</div><div class="l">风暴轮次</div></div>
+        <div class="stat"><div class="n ok">{{ storm.misread_blocked }}</div><div class="l">误读拦截</div></div>
+        <div class="stat"><div class="n">{{ storm.tracemalloc_peak_kb }} KB</div><div class="l">内存峰值</div></div>
+        <div class="stat"><div class="n" :class="storm.stable ? 'ok' : 'err'">{{ storm.stable ? '稳定' : '尖峰' }}</div><div class="l">尖峰判定</div></div>
+      </div>
       <table v-if="heat.length" style="margin-top:1rem">
-        <thead><tr><th>织机</th><th>内存KB</th><th>阈</th><th>齐套绿</th><th>XOR摘要</th></tr></thead>
+        <thead><tr><th>ID</th><th>织机</th><th>内存KB</th><th>阈</th><th>齐套绿</th><th>XOR摘要</th><th>时间</th></tr></thead>
         <tbody>
           <tr v-for="h in heat" :key="h.id">
+            <td>{{ h.id }}</td>
             <td>{{ h.loom_id }}</td>
             <td>{{ h.mem_kb }}</td>
             <td>{{ h.threshold_kb }}</td>
             <td :class="h.kit_green ? 'ok' : 'err'">{{ h.kit_green ? '绿' : '红' }}</td>
-            <td style="font-family:monospace;font-size:.75rem">{{ h.xor_digest_hex.slice(0,24) }}…</td>
+            <td style="font-family:monospace;font-size:.75rem">{{ (h.xor_digest_hex||'').slice(0,24) }}…</td>
+            <td>{{ h.sampled_at }}</td>
           </tr>
         </tbody>
       </table>
@@ -137,6 +329,7 @@ createApp({
       pages: [
         { id:'feed', label:'梳状块投喂' },
         { id:'trace', label:'切削迹预览' },
+        { id:'confirm', label:'端序确认窗' },
         { id:'formal', label:'正式切削册' },
         { id:'scrap', label:'废块匣' },
         { id:'heat', label:'温升内存板' },
@@ -149,58 +342,173 @@ createApp({
       activeTrace: null,
       formals: [],
       formal: { trace_id: 1, book_no: 'FC-001', version: 2 },
+      formalError: '',
+      formalMsg: '',
       scrap: [],
       heat: [],
       loading: false,
-      helpNotes: '工艺贴士0: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士1: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士2: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士3: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士4: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士5: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士6: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士7: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士8: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士9: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士10: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士11: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士12: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士13: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士14: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士15: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士16: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士17: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士18: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士19: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士20: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士21: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士22: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士23: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士24: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士25: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士26: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士27: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士28: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士29: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士30: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士31: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士32: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士33: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士34: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士35: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士36: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士37: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士38: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士39: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士40: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士41: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士42: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士43: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士44: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士45: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士46: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士47: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士48: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士49: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士50: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士51: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士52: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士53: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士54: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士55: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士56: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士57: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士58: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士59: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士60: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士61: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士62: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士63: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士64: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士65: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士66: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士67: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士68: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士69: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士70: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士71: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士72: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士73: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士74: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士75: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士76: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士77: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士78: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士79: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士80: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士81: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士82: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士83: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士84: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士85: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士86: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士87: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士88: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士89: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士90: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士91: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士92: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士93: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士94: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士95: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士96: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士97: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士98: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士99: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士100: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士101: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士102: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士103: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士104: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士105: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士106: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士107: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士108: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士109: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士110: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士111: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士112: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士113: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士114: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士115: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士116: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士117: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士118: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。\\n工艺贴士119: 定长梳状块禁止混入 SLIP/COBS 填充符；异或校验带只驻留在每条记录末字节。'
+      busy: '',
+      consoleResult: null,
+      consoleError: '',
+      windowSnap: { counts: {}, blocks: [], drafts: [], claims: [] },
+      consistency: null,
+      storm: null,
     };
   },
-  mounted() {
-    if (this.token) this.refreshAll();
+  computed: {
+    feedGuard() {
+      return this.feedResult && this.feedResult.trace && this.feedResult.trace.summary
+        ? this.feedResult.trace.summary.width_guard : null;
+    },
+    activeGuard() {
+      return this.activeTrace && this.activeTrace.summary ? this.activeTrace.summary.width_guard : null;
+    },
+    activeStrip() {
+      return this.activeTrace && this.activeTrace.summary ? this.activeTrace.summary.cut_strip : null;
+    },
+    stripView() {
+      const strip = this.activeStrip;
+      if (!strip || !strip.axis_max) return null;
+      const W = 760, H = 64, pad = 8;
+      const scale = (W - pad * 2) / strip.axis_max;
+      const rects = (strip.segments || []).map((s, i) => ({
+        key: i,
+        x: pad + s.offset * scale,
+        y: 26,
+        w: Math.max(3, s.span * scale),
+        h: 22,
+        ok: !!s.parity_ok,
+        labelShort: '#' + s.tooth_no,
+        tip: `齿号 ${s.tooth_no} · ${s.label} · offset=${s.offset} · 规范段宽=${s.span} · 校验=${s.parity_ok ? 'OK' : 'FAIL'}`,
+      }));
+      return { W, H, pad, scale, headerW: Math.min(strip.header_width * scale, W - pad * 2), rects, minW: Math.max(560, strip.axis_max * 14 + 40) };
+    },
   },
+  mounted() { if (this.token) this.refreshAll(); },
   methods: {
-    pretty(o) { return JSON.stringify(o, null, 2); },
-    headers() { return { 'X-Xorloom-Token': this.token, 'Content-Type': 'application/json' }; },
+    pretty(o) { try { return JSON.stringify(o, null, 2); } catch (e) { return String(o); } },
+    headers(extra) { return Object.assign({ 'X-Xorloom-Token': this.token, 'Content-Type': 'application/json' }, extra || {}); },
+    async api(path, opts) {
+      const r = await fetch(path, Object.assign({ headers: this.headers() }, opts || {}));
+      let j = null;
+      try { j = await r.json(); } catch (e) { j = { http_status: r.status, raw: await r.text().catch(()=>'') }; }
+      if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { body: j });
+      return j;
+    },
+    goPage(p) {
+      this.page = p;
+      if (p === 'confirm') this.loadWindow();
+      if (p === 'scrap') this.loadScrap();
+      if (p === 'heat') this.loadHeat();
+      if (p === 'formal') this.loadFormals();
+      if (p === 'trace') this.loadTraces();
+    },
     async doLogin() {
       this.loginError = '';
-      const r = await fetch('/api/auth/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(this.loginForm) });
-      if (!r.ok) { this.loginError = '登录失败'; return; }
-      const j = await r.json();
-      this.token = j.token;
-      localStorage.setItem('xorloom_token', this.token);
-      this.refreshAll();
+      try {
+        const j = await this.api('/api/auth/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(this.loginForm) });
+        this.token = j.token;
+        localStorage.setItem('xorloom_token', this.token);
+        await this.refreshAll();
+      } catch (e) { this.loginError = '登录失败：账号或口令错误'; }
+    },
+    async fillRepro() {
+      this.busy = 'fill';
+      try {
+        const r = await this.api('/api/cuts/07/scenario/load', { method:'POST', body: JSON.stringify({}) });
+        this.feed.hex = r.raw_hex;
+        this.feed.label = r.label;
+        this.feedResult = null;
+      } catch (e) { this.consoleError = String(e); }
+      finally { this.busy = ''; }
     },
     async submitFeed() {
       this.loading = true;
-      const r = await fetch('/api/loom/feed', { method:'POST', headers: this.headers(), body: JSON.stringify({ label: this.feed.label || '未命名', raw_hex: this.feed.hex }) });
-      this.feedResult = await r.json();
-      this.loading = false;
-      await this.loadTraces();
+      this.formalError = '';
+      try {
+        const r = await this.api('/api/loom/feed', { method:'POST', body: JSON.stringify({ label: this.feed.label || '未命名', raw_hex: this.feed.hex }) });
+        this.feedResult = r;
+        await this.loadTraces();
+        if (r.feed_id) {
+          const t = this.traces.find(x => x.feed_id === r.feed_id);
+          if (t) this.activeTrace = t;
+        }
+      } catch (e) { this.feedResult = { error: String(e) }; }
+      finally { this.loading = false; }
     },
-    async loadTraces() {
-      const r = await fetch('/api/spindle/traces', { headers: this.headers() });
-      this.traces = await r.json();
-    },
+    traceGuard(t) { return t && t.summary ? t.summary.width_guard : null; },
+    async loadTraces() { this.traces = await this.api('/api/spindle/traces'); },
     selectTrace(t) { this.activeTrace = t; },
     async proposeFormal() {
-      await fetch('/api/spindle/formal/propose', { method:'POST', headers: this.headers(), body: JSON.stringify(this.formal) });
-      await this.loadFormals();
+      this.formalError = ''; this.formalMsg = '';
+      try {
+        const j = await this.api('/api/spindle/formal/propose', { method:'POST', body: JSON.stringify(this.formal) });
+        if (j && j.ok === false) { this.formalError = '拒写：' + (j.error || '') + '（' + (j.reason || '') + '）规范宽=' + (j.canonical_width ?? '—'); }
+        else { this.formalMsg = `提案已落草稿 #${j.formal_id}，块宽 ${j.block_width}（${j.width_status}）`; }
+        await this.loadFormals();
+      } catch (e) { this.formalError = String(e); }
     },
-    async loadFormals() {
-      const r = await fetch('/api/spindle/formal', { headers: this.headers() });
-      this.formals = await r.json();
+    async promoteFormal(f) {
+      this.formalError = ''; this.formalMsg = '';
+      try {
+        await this.api('/api/spindle/formal/promote', { method:'POST', body: JSON.stringify({ formal_id: f.id }) });
+        this.formalMsg = `册行 #${f.id} 已晋升正式（块宽 ${f.block_width}）`;
+        await this.loadFormals();
+      } catch (e) { this.formalError = String(e); }
     },
-    async loadScrap() {
-      const r = await fetch('/api/scrap/box', { headers: this.headers() });
-      this.scrap = await r.json();
+    async loadFormals() { this.formals = await this.api('/api/spindle/formal'); },
+    async loadScrap() { this.scrap = await this.api('/api/scrap/box'); },
+    async loadHeat() { this.heat = await this.api('/api/heat/board'); },
+    async loadWindow() { this.windowSnap = await this.api('/api/cuts/07/window'); },
+    async resetWindow() {
+      this.busy = 'reset'; this.consoleError = '';
+      try { this.consoleResult = await this.api('/api/cuts/07/reset', { method:'POST' }); await this.loadWindow(); this.consistency = null; }
+      catch (e) { this.consoleError = String(e); }
+      finally { this.busy = ''; }
     },
-    async loadHeat() {
-      const r = await fetch('/api/heat/board', { headers: this.headers() });
-      this.heat = await r.json();
+    async runPathA() {
+      this.busy = 'A'; this.consoleError = ''; this.consistency = null;
+      try {
+        this.consoleResult = await this.api('/api/cuts/07/path-a', { method:'POST', body: JSON.stringify({}) });
+        await Promise.all([this.loadWindow(), this.loadScrap(), this.loadFormals(), this.loadTraces()]);
+      } catch (e) { this.consoleError = String(e); }
+      finally { this.busy = ''; }
+    },
+    async runPathB() {
+      this.busy = 'B'; this.consoleError = ''; this.consistency = null;
+      try {
+        this.consoleResult = await this.api('/api/cuts/07/path-b', { method:'POST', body: JSON.stringify({}) });
+        this.consistency = this.consoleResult.consistency || null;
+        await Promise.all([this.loadWindow(), this.loadScrap(), this.loadFormals(), this.loadTraces()]);
+      } catch (e) { this.consoleError = String(e); }
+      finally { this.busy = ''; }
+    },
+    async runContention() {
+      this.busy = 'C'; this.consoleError = '';
+      try {
+        this.consoleResult = await this.api('/api/cuts/07/contention', { method:'POST', body: JSON.stringify({}) });
+        await this.loadWindow();
+      } catch (e) { this.consoleError = String(e); }
+      finally { this.busy = ''; }
+    },
+    async runStorm() {
+      this.busy = 'storm'; this.consoleError = '';
+      try {
+        this.storm = await this.api('/api/cuts/07/storm', { method:'POST', body: JSON.stringify({ iterations: 20000, varied: true }) });
+        this.consoleResult = this.storm;
+      } catch (e) { this.consoleError = String(e); }
+      finally { this.busy = ''; }
+    },
+    async runStormFromHeat() { await this.runStorm(); this.goPage('heat'); },
+    async checkConsistency() {
+      this.busy = 'consistency'; this.consoleError = '';
+      try { this.consistency = await this.api('/api/cuts/07/consistency'); this.consoleResult = this.consistency; }
+      catch (e) { this.consoleError = String(e); }
+      finally { this.busy = ''; }
     },
     async refreshAll() {
-      await Promise.all([this.loadTraces(), this.loadFormals(), this.loadScrap(), this.loadHeat()]);
-    }
+      await Promise.all([this.loadTraces(), this.loadFormals(), this.loadScrap(), this.loadHeat(), this.loadWindow().catch(()=>{})]);
+    },
   }
 }).mount('#app');
 </script>
